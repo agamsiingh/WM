@@ -1,0 +1,83 @@
+# WhisperMe MVP Configuration
+# ================================
+
+app:
+  name: "WhisperMe"
+  version: "0.1.0"
+  debug: true
+  host: "0.0.0.0"
+  port: 8000
+
+# --- Audio Constraints ---
+audio:
+  max_duration_seconds: 120
+  min_duration_seconds: 5
+  max_file_size_mb: 10
+  supported_formats: ["wav", "mp3", "m4a", "ogg", "flac", "webm"]
+  sample_rate: 16000
+
+# --- Whisper ASR ---
+transcription:
+  model_name: "turbo"            # Options: tiny, base, small, medium, large-v3, turbo
+  device: "cpu"                  # Options: cpu, cuda
+  language: null                 # null = auto-detect; or "en", "hi"
+  beam_size: 5
+  temperature: 0.0
+
+# --- Emotion Detection ---
+emotion:
+  # Audio emotion model
+  audio_model: "ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition"
+  # Text emotion model (multilingual)
+  text_model: "j-hartmann/emotion-english-distilroberta-base"
+  # Fusion weights (audio_weight + text_weight = 1.0)
+  audio_weight: 0.55
+  text_weight: 0.45
+  # Mood taxonomy
+  labels: ["happy", "sad", "angry", "anxious", "calm", "excited", "neutral"]
+  confidence_threshold: 0.30     # Minimum confidence to assign a label
+
+# --- Safety Detection ---
+safety:
+  # Keyword lists are loaded from safety module
+  sensitive_threshold: 0.5
+  risky_threshold: 0.75
+  # NLU model for nuanced classification
+  model: "unitary/toxic-bert"
+  # Intervention settings
+  helpline_numbers:
+    IN: "9152987821"             # iCall India
+    US: "988"                    # Suicide & Crisis Lifeline
+    UK: "116 123"                # Samaritans
+  auto_flag_for_review: true     # Auto-flag risky content for human review
+
+# --- Recommendation Engine ---
+recommender:
+  # Feature weights for scoring
+  mood_similarity_weight: 0.40
+  language_match_weight: 0.20
+  recency_weight: 0.25
+  diversity_bonus_weight: 0.15
+  # Recency decay
+  recency_half_life_hours: 24
+  # Feed settings
+  feed_size: 20
+  min_safety_level: "safe"       # Only recommend safe content by default
+
+# --- Database ---
+database:
+  url: "sqlite:///./whisperme.db"  # SQLite for MVP; PostgreSQL in production
+  echo: false
+
+# --- Storage ---
+storage:
+  backend: "local"               # Options: local, s3
+  local_path: "./uploads"
+  # S3 config (production)
+  # s3_bucket: "whisperme-audio"
+  # s3_region: "ap-south-1"
+
+# --- Logging ---
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {module}:{function}:{line} | {message}"
